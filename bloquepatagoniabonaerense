@@ -1,0 +1,263 @@
+import React, { useState, useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { createPageUrl } from "@/utils";
+import { Menu, X, ChevronUp, Settings } from "lucide-react";
+import { base44 } from "@/api/base44Client";
+
+const NAV_ITEMS = [
+  { label: "Inicio", page: "Home" },
+  { label: "Quiénes Somos", page: "About" },
+  { label: "Trabajo Legislativo", page: "Legislative" },
+  { label: "Noticias", page: "News" },
+  { label: "Camino al Bicentenario", page: "CaminoBicentenario" },
+  { label: "Contacto", page: "Contact" },
+];
+
+export default function Layout({ children, currentPageName }) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    base44.auth.me().then(setUser).catch(() => {});
+  }, []);
+  const [scrolled, setScrolled] = useState(false);
+  const [showTop, setShowTop] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 20);
+      setShowTop(window.scrollY > 400);
+    };
+    window.addEventListener("scroll", onScroll);
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    setMobileOpen(false);
+    window.scrollTo(0, 0);
+  }, [currentPageName]);
+
+  return (
+    <div className="min-h-screen bg-white font-sans">
+      <style>{`
+        :root {
+          --primary: #1a4d2e;
+          --primary-light: #256038;
+          --accent: #1a4d2e;
+          --accent-light: #c8e6c9;
+          --surface: #f5f9f6;
+          --text: #0d1f14;
+          --text-muted: #6b7280;
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700;800&family=Barlow+Condensed:wght@600;700;800&display=swap');
+        * { font-family: 'Barlow', system-ui, -apple-system, sans-serif; }
+        h1, h2, h3, h4 { font-family: 'Barlow Condensed', system-ui, -apple-system, sans-serif; letter-spacing: 0.01em; }
+        .nav-link { position: relative; }
+        .nav-link::after {
+          content: '';
+          position: absolute;
+          bottom: -2px;
+          left: 0;
+          width: 0;
+          height: 2px;
+          background: var(--accent);
+          transition: width 0.3s ease;
+        }
+        .nav-link:hover::after, .nav-link.active::after { width: 100%; }
+      `}</style>
+
+      {/* Navbar */}
+      <header
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
+          scrolled
+            ? "bg-white/95 backdrop-blur-md shadow-lg"
+            : "bg-transparent"
+        }`}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16 md:h-20">
+            <Link
+              to={createPageUrl("Home")}
+              className="flex items-center gap-3 group"
+            >
+              {/* Logo isotipo */}
+              <div className="w-10 h-10 md:w-12 md:h-12 flex-shrink-0">
+                <img
+                  src={scrolled
+                    ? "https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/69a9a10473fe39c0760ed1e4/c25379c7b_WhatsAppImage2026-03-05at124022.jpg"
+                    : "https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/69a9a10473fe39c0760ed1e4/e9e772eb8_WhatsAppImage2026-03-05at1240221.jpeg"
+                  }
+                  alt="Bloque Patagonia Bonaerense"
+                  className="w-full h-full object-contain"
+                />
+              </div>
+              <div className="hidden sm:block">
+                <p className={`font-bold text-sm md:text-base leading-tight transition-colors tracking-wide uppercase ${scrolled ? "text-[var(--primary)]" : "text-white"}`}
+                  style={{fontFamily: "'Barlow Condensed', sans-serif"}}>
+                  Bloque Patagonia
+                </p>
+                <p className={`text-xs md:text-sm font-semibold tracking-widest uppercase transition-colors ${scrolled ? "text-[var(--primary-light)]" : "text-white/80"}`}
+                  style={{fontFamily: "'Barlow Condensed', sans-serif"}}>
+                  Bonaerense
+                </p>
+              </div>
+            </Link>
+
+            {/* Desktop Nav */}
+            <nav className="hidden md:flex items-center gap-8">
+              {NAV_ITEMS.map((item) => (
+                <Link
+                  key={item.page}
+                  to={createPageUrl(item.page)}
+                  className={`nav-link text-sm font-medium tracking-wide transition-colors ${
+                    currentPageName === item.page ? "active" : ""
+                  } ${
+                    scrolled ? "text-[var(--text)] hover:text-[var(--primary)]" : "text-white/90 hover:text-white"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              ))}
+              {user?.role === "admin" && (
+                <div className="flex items-center gap-4">
+                  <Link
+                    to={createPageUrl("AdminLegislative")}
+                    className={`flex items-center gap-1 text-sm font-medium tracking-wide transition-colors ${
+                      currentPageName === "AdminLegislative" ? "text-[var(--primary)]" : ""
+                    } ${scrolled ? "text-[var(--text-muted)] hover:text-[var(--primary)]" : "text-white/60 hover:text-white"}`}
+                  >
+                    <Settings className="w-3.5 h-3.5" />
+                    Proyectos
+                  </Link>
+                  <Link
+                    to={createPageUrl("AdminNews")}
+                    className={`flex items-center gap-1 text-sm font-medium tracking-wide transition-colors ${
+                      currentPageName === "AdminNews" ? "text-[var(--primary)]" : ""
+                    } ${scrolled ? "text-[var(--text-muted)] hover:text-[var(--primary)]" : "text-white/60 hover:text-white"}`}
+                  >
+                    <Settings className="w-3.5 h-3.5" />
+                    Noticias
+                  </Link>
+                  <Link
+                    to={createPageUrl("AdminContact")}
+                    className={`flex items-center gap-1 text-sm font-medium tracking-wide transition-colors ${
+                      currentPageName === "AdminContact" ? "text-[var(--primary)]" : ""
+                    } ${scrolled ? "text-[var(--text-muted)] hover:text-[var(--primary)]" : "text-white/60 hover:text-white"}`}
+                  >
+                    <Settings className="w-3.5 h-3.5" />
+                    Mensajes
+                  </Link>
+                </div>
+              )}
+            </nav>
+
+            {/* Mobile Toggle */}
+            <button
+              onClick={() => setMobileOpen(!mobileOpen)}
+              className={`md:hidden p-2 rounded-lg transition-colors ${scrolled ? "text-[var(--primary)]" : "text-white"}`}
+            >
+              {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Menu */}
+        <div
+          className={`md:hidden overflow-hidden transition-all duration-300 bg-white/98 backdrop-blur-lg ${
+            mobileOpen ? "max-h-96 border-b shadow-lg" : "max-h-0"
+          }`}
+        >
+          <nav className="px-4 py-4 space-y-1">
+            {NAV_ITEMS.map((item) => (
+              <Link
+                key={item.page}
+                to={createPageUrl(item.page)}
+                className={`block px-4 py-3 rounded-xl text-sm font-medium transition-all ${
+                  currentPageName === item.page
+                    ? "bg-[var(--primary)] text-white"
+                    : "text-[var(--text)] hover:bg-[var(--surface)]"
+                }`}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main>{children}</main>
+
+      {/* Footer */}
+      <footer className="bg-[var(--primary)] text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div>
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-10 h-10 flex-shrink-0">
+                  <img
+                    src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/69a9a10473fe39c0760ed1e4/e9e772eb8_WhatsAppImage2026-03-05at1240221.jpeg"
+                    alt="Bloque Patagonia Bonaerense"
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+                <div>
+                  <p className="font-bold uppercase tracking-wide" style={{fontFamily:"'Barlow Condensed',sans-serif"}}>Bloque Patagonia Bonaerense</p>
+                </div>
+              </div>
+              <p className="text-white/60 text-sm leading-relaxed">
+                Trabajamos por los intereses de cada localidad del Partido de Patagones, somos tu vos en el Honorable Concejo Deliberante.
+              </p>
+            </div>
+            <div>
+              <h4 className="font-semibold mb-4 text-[var(--accent)]">Navegación</h4>
+              <div className="space-y-2">
+                {NAV_ITEMS.map((item) => (
+                  <Link
+                    key={item.page}
+                    to={createPageUrl(item.page)}
+                    className="block text-sm text-white/60 hover:text-white transition-colors"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
+            </div>
+            <div>
+              <h4 className="font-semibold mb-4 text-[var(--accent)]">Redes Sociales</h4>
+              <div className="flex gap-3">
+                <a href="https://www.facebook.com/profile.php?id=61584127866906" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors">
+                  <span className="text-xs font-bold">FB</span>
+                </a>
+                <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors">
+                  <span className="text-xs font-bold">X</span>
+                </a>
+                <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors">
+                  <span className="text-xs font-bold">IG</span>
+                </a>
+                <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors">
+                  <span className="text-xs font-bold">YT</span>
+                </a>
+              </div>
+            </div>
+          </div>
+          <div className="border-t border-white/10 mt-8 pt-8 text-center">
+            <p className="text-white/40 text-sm">
+              © {new Date().getFullYear()} Bloque Patagonia Bonaerense. Todos los derechos reservados.
+            </p>
+          </div>
+        </div>
+      </footer>
+
+      {/* Scroll to top */}
+      {showTop && (
+        <button
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          className="fixed bottom-6 right-6 z-40 w-12 h-12 rounded-full bg-[var(--primary)] text-white shadow-xl hover:shadow-2xl hover:bg-[var(--primary-light)] transition-all flex items-center justify-center"
+        >
+          <ChevronUp className="w-5 h-5" />
+        </button>
+      )}
+    </div>
+  );
+}
